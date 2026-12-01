@@ -4,8 +4,14 @@ import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
+import psycopg
+
+from encomendas_os.provedores import Provedor
+
 PASTA_DADOS = Path(__file__).parents[2] / "data" / "confeitaria_ficticia"
 ARQUIVOS = ["cardapio.md", "tabela_precos.md", "politicas.md", "pedidos_anteriores.jsonl"]
+# Tamanho decidido por Julia em 01/12/2026; precisa bater com a migração 0003.
+DIMENSAO = 768
 
 
 @dataclass(frozen=True)
@@ -61,3 +67,60 @@ def ler_documento(caminho: Path) -> Documento:
         hash=hashlib.sha256(texto.encode("utf-8")).hexdigest(),
         trechos=dividir(texto),
     )
+
+
+def indexar_documento(
+    conexao: psycopg.Connection, provedor: Provedor, documento: Documento
+) -> int | None:
+    """Grava o documento e devolve quantos trechos entraram, ou None se nada mudou."""
+    vigente = conexao.execute(
+        "SELECT hash FROM documentos WHERE origem = %s ORDER BY id DESC LIMIT 1",
+        (documento.origem,),
+    ).fetchone()
+    if vigente and vigente[0] == documento.hash:
+        return None
+
+    # Os vetores vêm antes da transação, para não segurá-la aberta durante a chamada à API.
+    vetores = provedor.gerar_embeddings(
+        documento.trechos, "documento", DIMENSAO, titulo=documento.titulo
+    )
+    with conexao.transaction():
+        # Volta a um conteúdo antigo: a versão dele sai e entra de novo como a mais recente.
+        conexao.execute(
+            "DELETE FROM documentos WHERE origem = %s AND hash = %s",
+            (documento.origem, documento.hash),
+        )
+        documento_id = conexao.execute(
+            """
+            INSERT INTO documentos (origem, titulo, conteudo, hash)
+            VALUES (%s, %s, %s, %s) RETURNING id
+            """,
+            (documento.origem, documento.titulo, documento.conteudo, documento.hash),
+        ).fetchone()[0]
+        # strict=True: se faltar vetor, o erro desfaz a transação inteira.
+        for ordem, (trecho, vetor) in enumerate(zip(documento.trechos, vetores, strict=True)):
+            conexao.execute(
+                """
+                INSERT INTO trechos (documento_id, ordem, conteudo, embedding)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (documento_id, ordem, trecho, str(vetor)),
+            )
+    return len(documento.trechos)
+
+
+def indexar(
+    conexao: psycopg.Connection,
+    provedor: Provedor,
+    pasta: Path = PASTA_DADOS,
+    arquivos: list[str] = ARQUIVOS,
+) -> list[tuple[str, int | None]]:
+    """Indexa cada arquivo; os já gravados permanecem se um dos seguintes falhar."""
+    resultados = []
+    for nome in arquivos:
+        try:
+            documento = ler_documento(pasta / nome)
+            resultados.append((nome, indexar_documento(conexao, provedor, documento)))
+        except (RuntimeError, ValueError, OSError, psycopg.Error) as erro:
+            raise RuntimeError(f"Falha ao indexar {nome}.") from erro
+    return resultados

@@ -59,7 +59,7 @@ T1 → T2 → T3 → T4 → T5
 - **Onde:** `src/encomendas_os/indexacao.py`, `tests/test_indexacao.py`
 - **Requisitos:** IDX-07 a IDX-11
 - **Commit:** `feat: grava documentos e trechos com vetores`
-- [ ] Gravação, repetição, nova versão, volta e falha cobertas
+- [x] Gravação, repetição, nova versão, volta e falha cobertas
 
 ### T5: Comando e indexação real
 

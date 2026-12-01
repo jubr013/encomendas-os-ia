@@ -12,6 +12,7 @@ import pytest
 from dotenv import load_dotenv
 from psycopg.conninfo import make_conninfo
 
+from conftest import conferir_isolamento
 from encomendas_os import banco, migracoes
 
 load_dotenv()
@@ -19,28 +20,6 @@ sem_banco = pytest.mark.skipif(
     not os.environ.get("DATABASE_URL"),
     reason="Requer as URLs do banco no .env.",
 )
-
-
-def conferir_isolamento(conexao, esquema):
-    """Interrompe o teste antes de qualquer consulta se ele puder alcançar as tabelas reais."""
-    assert "-pooler" not in conexao.info.host
-    assert conexao.execute("SHOW search_path").fetchone()[0] == esquema
-
-
-@pytest.fixture
-def conexao_isolada():
-    """Conexão em um esquema temporário, para os testes não tocarem nas tabelas reais."""
-    esquema = f"teste_{uuid4().hex}"
-    with banco.conectar(direta=True) as conexao:
-        conexao.autocommit = True
-        conexao.execute(f"CREATE SCHEMA {esquema}")
-        try:
-            # Sem public no caminho: nenhuma consulta do teste alcança as tabelas reais.
-            conexao.execute(f"SET search_path TO {esquema}")
-            conferir_isolamento(conexao, esquema)
-            yield conexao
-        finally:
-            conexao.execute(f"DROP SCHEMA {esquema} CASCADE")
 
 
 def tabela_existe(conexao, nome):
@@ -291,12 +270,6 @@ def test_python_m_aplica_as_migracoes_do_projeto(comando_isolado, capsys):
         "0003_embeddings_e_vigentes.sql\n"
     )
     assert tabela_existe(comando_isolado, "documentos")
-
-
-@pytest.fixture
-def esquema(conexao_isolada):
-    migracoes.aplicar_migracoes(conexao_isolada)
-    return conexao_isolada
 
 
 def criar_documento(conexao, origem="cardapio.md", hash_="abc", titulo="Título", conteudo="Texto"):
