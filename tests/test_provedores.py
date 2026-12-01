@@ -92,6 +92,20 @@ def test_embeddings_mandam_um_content_por_texto_com_modelo_e_dimensao():
     assert textos == ["title: none | text: bolo", "title: none | text: torta"]
 
 
+def test_preparar_texto_de_documento_usa_o_titulo():
+    esperado = "title: Cardápio | text: bolo de cenoura"
+    assert provedores.preparar_texto("bolo de cenoura", "documento", "Cardápio") == esperado
+
+
+def test_embeddings_de_documento_mandam_o_titulo_em_cada_texto():
+    cliente = ClienteFalso()
+
+    Gemini(CHAVE, cliente).gerar_embeddings(["bolo", "torta"], "documento", 768, titulo="Cardápio")
+
+    textos = [conteudo.parts[0].text for conteudo in cliente.chamadas[0]["contents"]]
+    assert textos == ["title: Cardápio | text: bolo", "title: Cardápio | text: torta"]
+
+
 def test_embeddings_usam_a_dimensao_padrao_do_modelo():
     cliente = ClienteFalso()
     Gemini(CHAVE, cliente).gerar_embeddings(["bolo"], "consulta")

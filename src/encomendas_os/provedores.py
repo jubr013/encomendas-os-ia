@@ -24,7 +24,11 @@ class Provedor(Protocol):
     def gerar_texto(self, prompt: str) -> str: ...
 
     def gerar_embeddings(
-        self, textos: list[str], uso: Uso, dimensao: int = DIMENSAO_PADRAO
+        self,
+        textos: list[str],
+        uso: Uso,
+        dimensao: int = DIMENSAO_PADRAO,
+        titulo: str | None = None,
     ) -> list[list[float]]: ...
 
 
@@ -36,11 +40,11 @@ def obter_chave() -> str:
     return chave
 
 
-def preparar_texto(texto: str, uso: Uso) -> str:
+def preparar_texto(texto: str, uso: Uso, titulo: str | None = None) -> str:
     # O gemini-embedding-2 não tem campo de tarefa: ela vai escrita no próprio texto.
     if uso == "consulta":
         return f"task: search result | query: {texto}"
-    return f"title: none | text: {texto}"
+    return f"title: {titulo or 'none'} | text: {texto}"
 
 
 class Gemini:
@@ -56,13 +60,17 @@ class Gemini:
         return resposta.text
 
     def gerar_embeddings(
-        self, textos: list[str], uso: Uso, dimensao: int = DIMENSAO_PADRAO
+        self,
+        textos: list[str],
+        uso: Uso,
+        dimensao: int = DIMENSAO_PADRAO,
+        titulo: str | None = None,
     ) -> list[list[float]]:
         if not textos:
             return []
         # Cada texto vai em um Content próprio: uma lista de textos soltos viraria um vetor só.
         conteudos = [
-            types.Content(parts=[types.Part.from_text(text=preparar_texto(texto, uso))])
+            types.Content(parts=[types.Part.from_text(text=preparar_texto(texto, uso, titulo))])
             for texto in textos
         ]
         with self._traduzir_erros():
