@@ -69,3 +69,11 @@ python -m encomendas_os.busca "qual o prazo para um bolo com tema?" --k 3
 ```
 
 O `--k` define quantos trechos aparecem; o padrão é 5. Cada resultado mostra o arquivo, a posição do trecho e a distância de cosseno: quanto menor, mais próximo.
+
+Para medir a busca com o gabarito de `data/confeitaria_ficticia/referencia_busca.jsonl`:
+
+```powershell
+python -m encomendas_os.avaliacao
+```
+
+O comando calcula recall@1, recall@3, recall@5 e MRR e grava o relatório em `docs/avaliacoes/busca.md`.

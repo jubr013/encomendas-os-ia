@@ -6,8 +6,8 @@ Com o gabarito do card #20, dá para medir a busca do card #19. O passo 2 do rot
 
 ## Objetivos
 
-- [ ] Um comando mede recall@k e MRR sobre o gabarito e grava um relatório versionado.
-- [ ] O relatório registra o modelo e os parâmetros, para comparar medições futuras.
+- [x] Um comando mede recall@k e MRR sobre o gabarito e grava um relatório versionado.
+- [x] O relatório registra o modelo e os parâmetros, para comparar medições futuras.
 
 ## Fora de escopo
 
@@ -45,6 +45,6 @@ Com o gabarito do card #20, dá para medir a busca do card #19. O passo 2 do rot
 
 | Requisito | Tarefa | Status |
 |---|---|---|
-| MET-01 a MET-05 | T1: `src/encomendas_os/avaliacao.py` e `tests/test_avaliacao.py` | Pendente |
+| MET-01 a MET-05 | T1: `src/encomendas_os/avaliacao.py` e `tests/test_avaliacao.py` | Verificado; ver `.specs/features/busca/validation.md`. Primeira medição em `docs/avaliacoes/busca.md` |
 
 **Cobertura:** 5 requisitos, 5 mapeados.

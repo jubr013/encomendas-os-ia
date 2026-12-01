@@ -175,3 +175,8 @@ def test_comando_usa_a_conexao_pooled_grava_o_relatorio_e_imprime_as_medias(
         f"Geral ({len(referencia)} perguntas): recall@1 0.000, recall@3 0.000, "
         f"recall@5 0.000, MRR 0.000\nRelatório gravado em {saida}\n"
     )
+
+
+def test_relatorio_padrao_fica_em_docs_avaliacoes():
+    raiz = avaliacao.REFERENCIA.parents[2]
+    assert avaliacao.RELATORIO == raiz / "docs" / "avaliacoes" / "busca.md"
