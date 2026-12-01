@@ -45,7 +45,7 @@ T1 → T2 → T3 → T4 → T5
 - **Onde:** `src/encomendas_os/provedores.py`, `tests/test_provedores.py`
 - **Requisitos:** IDX-12
 - **Commit:** `feat: envia o título do documento ao gerar vetores`
-- [ ] Título no prefixo e testes passando
+- [x] Título no prefixo e testes passando
 
 ### T3: Leitura e divisão dos arquivos
 
