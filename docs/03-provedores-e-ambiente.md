@@ -8,7 +8,7 @@
 | Camada | Escolha | Custo | Observação |
 |---|---|---|---|
 | LLM | Gemini, nível gratuito, começando por `gemini-3.1-flash-lite` | Grátis | Uma chave só; limites no painel do AI Studio |
-| Embeddings | Gemini, nível gratuito | Grátis | Voyage AI (200 milhões de tokens grátis) entra como comparação |
+| Embeddings | Gemini, nível gratuito, com `gemini-embedding-2` | Grátis | Vetor de 3072 por padrão. Ver [modelo de embeddings](#modelo-de-embeddings). Voyage AI (200 milhões de tokens grátis) entra como comparação |
 | Banco | Neon, plano gratuito, com pgvector | Grátis, sem cartão | Nada de banco rodando na máquina |
 | Docker Compose | Arquivo no repositório, validado no GitHub Actions | Grátis em repositório público | Sem Docker nem WSL locais |
 | Código | Provedores atrás de uma interface pequena | | Trocar e comparar sem reescrever o sistema |
@@ -17,9 +17,22 @@
 
 - **Só dados fictícios no Gemini gratuito:** nesse nível, os dados são usados para melhorar produtos do Google. Se o projeto receber dados reais de clientes, é obrigatório migrar para um nível pago ou outro provedor.
 - **Cotas não verificadas:** a documentação não publica os números do nível gratuito, e eles aparecem só no painel. Avaliações grandes podem precisar de pausas e novas tentativas, assunto que a ementa cobre no Módulo 2.
+- **Instabilidade do modelo de texto:** em 01/12/2026, o `gemini-3.1-flash-lite` respondeu `503` (alta demanda temporária) na maioria das chamadas de teste, e funcionou nas demais. O código não repete chamadas; isso fica para quando o agente passar a gerar texto.
 - **Neon:** 1 GB por projeto e 100 CU-hours mensais. O banco é suspenso após 5 minutos parado, então a primeira consulta depois disso pode demorar mais. Outros serviços hospedados não foram comparados.
 
 Nenhum modelo foi testado ainda com dados deste projeto. Os preços abaixo continuam como referência para uma eventual migração.
+
+### Modelo de embeddings
+
+Escolhido por Julia em 01/12/2026, no card #17, e conferido na [documentação oficial de embeddings](https://ai.google.dev/gemini-api/docs/embeddings) na mesma data.
+
+- **Modelo:** `gemini-embedding-2`, marcado como estável. O `gemini-embedding-001` continua disponível, mas os dois geram espaços de vetores incompatíveis: trocar de modelo exige gerar os vetores de novo.
+- **Tamanho do vetor:** 3072 por padrão. Aceita de 128 a 3072, com 768, 1536 e 3072 recomendados. O tamanho usado na tabela de trechos será decidido no card #18.
+- **Normalização:** o modelo normaliza sozinho os vetores menores que 3072.
+- **Tarefa:** o modelo não tem campo de tarefa. A consulta vai como `task: search result | query: {texto}`, e o documento como `title: {título} | text: {texto}`, com `none` quando não há título.
+- **Vários textos:** uma lista de textos soltos gera um único vetor agregado. Para ter um vetor por texto, cada um vai em um `Content` próprio.
+- **Entrada:** até 8192 tokens.
+- **Erro de cota:** a documentação cita `429 RESOURCE_EXHAUSTED` para limites de gasto. O código trata qualquer 429 como cota esgotada.
 
 ## 2. Preços
 
@@ -51,6 +64,7 @@ Com essa premissa, uma avaliação de 100 casos custa cerca de US$ 0,06 no Haiku
 | OpenAI | `text-embedding-3-small` | 0,02 | |
 | OpenAI | `text-embedding-3-large` | 0,13 | |
 | Google | `gemini-embedding-001` | 0,15 | |
+| Google | `gemini-embedding-2` | Não conferido | Usado no projeto, no nível gratuito |
 
 O reranking da Voyage custa US$ 0,05 (`rerank-3`) ou US$ 0,02 (`rerank-3-lite`), também com 200 milhões de tokens grátis. Isso atende ao passo 5 do roteiro de RAG, se as métricas justificarem.
 
@@ -96,6 +110,7 @@ As chaves ficam em um arquivo `.env` local, fora do Git, e nunca são coladas no
 - [Preços do Gemini](https://aistudio.google.com/docs/pricing)
 - [Docker Desktop no Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
 - [Limites do Gemini](https://aistudio.google.com/docs/rate-limits)
+- [Embeddings do Gemini](https://ai.google.dev/gemini-api/docs/embeddings)
 - [Planos da Neon](https://neon.com/pricing)
 - [pgvector na Neon](https://neon.com/docs/extensions/pgvector)
 - [Cobrança do GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
