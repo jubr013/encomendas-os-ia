@@ -52,7 +52,7 @@ T1 → T2 → T3 → T4 → T5
 - **Onde:** `src/encomendas_os/indexacao.py`, `tests/test_indexacao.py`
 - **Requisitos:** IDX-03 a IDX-06
 - **Commit:** `feat: divide os documentos da confeitaria em trechos`
-- [ ] Divisão, título e hash cobertos
+- [x] Divisão, título e hash cobertos
 
 ### T4: Gravação com versões
 

@@ -47,7 +47,7 @@ O passo 1 do roteiro de RAG precisa dos documentos da confeitaria divididos em t
 
 ### P1: Divisão em trechos
 
-1. **IDX-03:** QUANDO um arquivo `.md` for dividido, ENTÃO cada seção iniciada por `## ` DEVE virar um trecho com a linha do título e o corpo, sem espaços nas pontas. O texto entre o título `# ` e a primeira seção DEVE virar um trecho, sem a linha `# `, se não ficar vazio. Seções vazias DEVEM ser ignoradas, e a `ordem` DEVE começar em 0, na ordem do arquivo.
+1. **IDX-03:** QUANDO um arquivo `.md` for dividido, ENTÃO cada seção iniciada por `## ` DEVE virar um trecho com a linha do título e o corpo, sem espaços nas pontas. O texto entre o título `# ` e a primeira seção DEVE virar um trecho, sem a linha `# `, se não ficar vazio. Seções só com o título, sem corpo, DEVEM ser ignoradas. Linhas `### ` ficam dentro da seção em que aparecem. A `ordem` DEVE começar em 0, na ordem do arquivo.
 2. **IDX-04:** QUANDO um arquivo `.jsonl` for dividido, ENTÃO cada linha não vazia DEVE virar um trecho com o texto da linha, sem espaços nas pontas.
 3. **IDX-05:** QUANDO um documento for lido, ENTÃO o `titulo` DEVE ser o texto da primeira linha `# `, sem o `# `; sem essa linha, DEVE ser o nome do arquivo.
 4. **IDX-06:** QUANDO um documento for lido, ENTÃO as quebras `\r\n` DEVEM virar `\n`, e o `hash` DEVE ser o SHA-256 em hexadecimal desse texto em UTF-8.
