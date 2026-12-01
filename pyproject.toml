@@ -9,6 +9,7 @@ description = "Conversas de WhatsApp viram pedidos estruturados, com RAG, MCP e 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "google-genai>=3.6",
     "psycopg[binary]>=3.2",
     "python-dotenv>=1.0",
 ]
