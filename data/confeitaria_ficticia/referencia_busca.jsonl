@@ -1,0 +1,24 @@
+{"id": "R01", "pergunta": "Quais sabores de bolo vocês fazem?", "tipo": "direta", "relevantes": [{"origem": "cardapio.md", "contem": "## Bolos"}, {"origem": "tabela_precos.md", "contem": "BOL-BAU"}]}
+{"id": "R02", "pergunta": "Quanto custa o quilo do bolo red velvet?", "tipo": "direta", "relevantes": [{"origem": "tabela_precos.md", "contem": "BOL-RED"}]}
+{"id": "R03", "pergunta": "Com quantos dias de antecedência preciso encomendar um bolo temático?", "tipo": "direta", "relevantes": [{"origem": "politicas.md", "contem": "## Prazos mínimos"}]}
+{"id": "R04", "pergunta": "Vocês atendem no domingo?", "tipo": "direta", "relevantes": [{"origem": "politicas.md", "contem": "## Funcionamento"}]}
+{"id": "R05", "pergunta": "Aceitam cartão de crédito?", "tipo": "direta", "relevantes": [{"origem": "politicas.md", "contem": "## Sinal e pagamento"}]}
+{"id": "R06", "pergunta": "Vocês fazem bolo de pote?", "tipo": "direta", "relevantes": [{"origem": "cardapio.md", "contem": "## Individuais"}, {"origem": "tabela_precos.md", "contem": "POT-NIN"}]}
+{"id": "R07", "pergunta": "Já fizeram bolo para um jantar de noivado?", "tipo": "direta", "relevantes": [{"origem": "pedidos_anteriores.jsonl", "contem": "\"id\": \"P004\""}]}
+{"id": "R08", "pergunta": "Vocês têm docinhos para festa?", "tipo": "sinonimo", "relevantes": [{"origem": "cardapio.md", "contem": "## Doces de festa"}, {"origem": "tabela_precos.md", "contem": "DOC-BRI"}]}
+{"id": "R09", "pergunta": "Precisa pagar alguma coisa adiantado?", "tipo": "sinonimo", "relevantes": [{"origem": "politicas.md", "contem": "## Sinal e pagamento"}]}
+{"id": "R10", "pergunta": "Se eu desistir da encomenda, recebo o dinheiro de volta?", "tipo": "sinonimo", "relevantes": [{"origem": "politicas.md", "contem": "## Cancelamento"}]}
+{"id": "R11", "pergunta": "Podem fazer um bolo do Homem-Aranha?", "tipo": "sinonimo", "relevantes": [{"origem": "politicas.md", "contem": "## Temas e personagens"}]}
+{"id": "R12", "pergunta": "O bolo de ninho precisa ficar na geladeira?", "tipo": "sinonimo", "relevantes": [{"origem": "cardapio.md", "contem": "## Bolos"}]}
+{"id": "R13", "pergunta": "Já fizeram algo para um chá de fraldas?", "tipo": "sinonimo", "relevantes": [{"origem": "pedidos_anteriores.jsonl", "contem": "\"id\": \"P005\""}]}
+{"id": "R14", "pergunta": "Já montaram mesa de doces para casamento?", "tipo": "sinonimo", "relevantes": [{"origem": "pedidos_anteriores.jsonl", "contem": "\"id\": \"P008\""}]}
+{"id": "R15", "pergunta": "Qual doce custa R$ 2,60?", "tipo": "valor_exato", "relevantes": [{"origem": "tabela_precos.md", "contem": "DOC-CAM"}]}
+{"id": "R16", "pergunta": "Quanto é a entrega na zona 2?", "tipo": "valor_exato", "relevantes": [{"origem": "tabela_precos.md", "contem": "ENT-Z2"}]}
+{"id": "R17", "pergunta": "Qual é o pedido mínimo de bolo em quilos?", "tipo": "valor_exato", "relevantes": [{"origem": "politicas.md", "contem": "## Pedido mínimo"}]}
+{"id": "R18", "pergunta": "Teve algum pedido de R$ 665?", "tipo": "valor_exato", "relevantes": [{"origem": "pedidos_anteriores.jsonl", "contem": "\"id\": \"P002\""}]}
+{"id": "R19", "pergunta": "Quanto custa o topo de papel?", "tipo": "valor_exato", "relevantes": [{"origem": "tabela_precos.md", "contem": "ADD-TOP"}]}
+{"id": "R20", "pergunta": "qnto custa o cupcak?", "tipo": "erro_digitacao", "relevantes": [{"origem": "tabela_precos.md", "contem": "CUP-BAU"}]}
+{"id": "R21", "pergunta": "entregam no jardim ficticio?", "tipo": "erro_digitacao", "relevantes": [{"origem": "politicas.md", "contem": "## Entrega"}]}
+{"id": "R22", "pergunta": "tem descont pra encomenda grande?", "tipo": "erro_digitacao", "relevantes": [{"origem": "politicas.md", "contem": "## Descontos"}]}
+{"id": "R23", "pergunta": "ja fizeram festa com tema safari?", "tipo": "erro_digitacao", "relevantes": [{"origem": "pedidos_anteriores.jsonl", "contem": "\"id\": \"P007\""}]}
+{"id": "R24", "pergunta": "quantos brigadeiro no minimo?", "tipo": "erro_digitacao", "relevantes": [{"origem": "politicas.md", "contem": "## Pedido mínimo"}, {"origem": "cardapio.md", "contem": "## Doces de festa"}]}
