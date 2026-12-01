@@ -399,6 +399,8 @@ def test_vigentes_mostram_so_o_documento_mais_recente_de_cada_origem(esquema):
         (trecho_atual, atual, "cardapio.md", "Cardápio novo", 0, "novo"),
         (trecho_outro, outro, "politicas.md", "Políticas", 0, "regra"),
     ]
+    vetores = esquema.execute("SELECT embedding::text FROM trechos_vigentes").fetchall()
+    assert vetores == [(VETOR_FICTICIO,), (VETOR_FICTICIO,)]
 
 
 @sem_banco

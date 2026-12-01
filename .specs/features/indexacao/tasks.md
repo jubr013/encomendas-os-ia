@@ -2,7 +2,7 @@
 
 **Spec:** `.specs/features/indexacao/spec.md`
 **Design:** dispensado; não há decisão de arquitetura além das suposições da spec.
-**Status:** planejado
+**Status:** implementado e verificado; ver `validation.md`
 
 ## Matriz de cobertura
 

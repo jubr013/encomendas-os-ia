@@ -6,9 +6,9 @@ O passo 1 do roteiro de RAG precisa dos documentos da confeitaria divididos em t
 
 ## Objetivos
 
-- [ ] Gravar `cardapio.md`, `tabela_precos.md`, `politicas.md` e `pedidos_anteriores.jsonl` em `documentos` e `trechos`, com vetores de 768 posições.
-- [ ] Indexar de novo sem duplicar nada e sem gastar cota quando nada mudou.
-- [ ] Deixar a busca enxergar só a versão mais recente de cada arquivo.
+- [x] Gravar `cardapio.md`, `tabela_precos.md`, `politicas.md` e `pedidos_anteriores.jsonl` em `documentos` e `trechos`, com vetores de 768 posições.
+- [x] Indexar de novo sem duplicar nada e sem gastar cota quando nada mudou.
+- [x] Deixar a busca enxergar só a versão mais recente de cada arquivo.
 
 ## Fora de escopo
 
@@ -27,16 +27,16 @@ O passo 1 do roteiro de RAG precisa dos documentos da confeitaria divididos em t
 | Decisão | Escolha | Motivo | Confirmada? |
 |---|---|---|---|
 | Tamanho do vetor | 768 | Decisão de Julia em 01/12/2026 | Sim |
-| Divisão do Markdown | Um trecho por seção `##`, com o título da seção dentro do trecho | As seções já agrupam um assunto, e todas cabem com folga no limite de 8192 tokens | Não |
-| Divisão dos pedidos | Um trecho por linha do `.jsonl`, com o JSON como está | Começa simples; formatar fica para o passo 3 | Não |
-| Título no vetor | O título do documento vai no prefixo `title:` do `gemini-embedding-2` | Formato oficial; dá contexto a cada seção | Não |
-| Versão vigente | A de maior `id` em cada `origem`, exposta pela visão `trechos_vigentes` | `id` cresce a cada inserção; a busca consulta a visão | Não |
-| Volta a um conteúdo antigo | O documento antigo com o mesmo `hash` é apagado e gravado de novo, virando o vigente | Mantém a chave única de `origem` + `hash` sem mudar o esquema | Não |
-| Coluna `embedding` | `NOT NULL`; documento, trechos e vetores entram na mesma transação | Trecho sem vetor não serve para a busca | Não |
-| Testes de esquema | MIG-04 e MIG-11 passam a incluir `embedding` e a visão | O esquema muda de propósito; os testes acompanham a nova regra | Não |
-| Indexação real | Ao final, o comando roda no Neon com o Gemini real | É o que o card pede: os documentos gravados no banco | Não |
+| Divisão do Markdown | Um trecho por seção `##`, com o título da seção dentro do trecho | As seções já agrupam um assunto, e todas cabem com folga no limite de 8192 tokens | Sim, em 01/12/2026 |
+| Divisão dos pedidos | Um trecho por linha do `.jsonl`, com o JSON como está | Começa simples; formatar fica para o passo 3 | Sim, em 01/12/2026 |
+| Título no vetor | O título do documento vai no prefixo `title:` do `gemini-embedding-2` | Formato oficial; dá contexto a cada seção | Sim, em 01/12/2026 |
+| Versão vigente | A de maior `id` em cada `origem`, exposta pela visão `trechos_vigentes` | `id` cresce a cada inserção; a busca consulta a visão | Sim, em 01/12/2026 |
+| Volta a um conteúdo antigo | O documento antigo com o mesmo `hash` é apagado e gravado de novo, virando o vigente | Mantém a chave única de `origem` + `hash` sem mudar o esquema | Sim, em 01/12/2026 |
+| Coluna `embedding` | `NOT NULL`; documento, trechos e vetores entram na mesma transação | Trecho sem vetor não serve para a busca | Sim, em 01/12/2026 |
+| Testes de esquema | MIG-04 e MIG-11 passam a incluir `embedding` e a visão | O esquema muda de propósito; os testes acompanham a nova regra | Sim, em 01/12/2026 |
+| Indexação real | Ao final, o comando roda no Neon com o Gemini real | É o que o card pede: os documentos gravados no banco | Sim, em 01/12/2026 |
 
-**Perguntas abertas:** nenhuma; as escolhas acima aguardam confirmação de Julia.
+**Perguntas abertas:** nenhuma; Julia confirmou as escolhas acima em 01/12/2026.
 
 ## Histórias
 
@@ -47,7 +47,7 @@ O passo 1 do roteiro de RAG precisa dos documentos da confeitaria divididos em t
 
 ### P1: Divisão em trechos
 
-1. **IDX-03:** QUANDO um arquivo `.md` for dividido, ENTÃO cada seção iniciada por `## ` DEVE virar um trecho com a linha do título e o corpo, sem espaços nas pontas. O texto entre o título `# ` e a primeira seção DEVE virar um trecho, sem a linha `# `, se não ficar vazio. Seções só com o título, sem corpo, DEVEM ser ignoradas. Linhas `### ` ficam dentro da seção em que aparecem. A `ordem` DEVE começar em 0, na ordem do arquivo.
+1. **IDX-03:** QUANDO um arquivo `.md` for dividido, ENTÃO cada seção iniciada por `## ` DEVE virar um trecho com a linha do título e o corpo, sem espaços nas pontas. O texto entre o título `# ` e a primeira seção DEVE virar um trecho, sem a linha `# `, se não ficar vazio; linhas antes do título também entram nesse trecho. Só a primeira linha `# ` sai; outra linha `# ` fica na seção em que aparece. Seções só com o título, sem corpo, DEVEM ser ignoradas. Linhas `### ` ficam dentro da seção em que aparecem. A `ordem` DEVE começar em 0, na ordem do arquivo.
 2. **IDX-04:** QUANDO um arquivo `.jsonl` for dividido, ENTÃO cada linha não vazia DEVE virar um trecho com o texto da linha, sem espaços nas pontas.
 3. **IDX-05:** QUANDO um documento for lido, ENTÃO o `titulo` DEVE ser o texto da primeira linha `# `, sem o `# `; sem essa linha, DEVE ser o nome do arquivo.
 4. **IDX-06:** QUANDO um documento for lido, ENTÃO as quebras `\r\n` DEVEM virar `\n`, e o `hash` DEVE ser o SHA-256 em hexadecimal desse texto em UTF-8.
@@ -86,10 +86,10 @@ O passo 1 do roteiro de RAG precisa dos documentos da confeitaria divididos em t
 
 | Requisito | Tarefa | Status |
 |---|---|---|
-| IDX-01, IDX-02 | T1 | Pendente |
-| IDX-12 | T2 | Pendente |
-| IDX-03 a IDX-06 | T3 | Pendente |
-| IDX-07 a IDX-11 | T4 | Pendente |
-| IDX-13 | T5 | Pendente |
+| IDX-01, IDX-02 | T1 | Verificado |
+| IDX-12 | T2 | Verificado |
+| IDX-03 a IDX-06 | T3 | Verificado |
+| IDX-07 a IDX-11 | T4 | Verificado |
+| IDX-13 | T5 | Verificado |
 
 **Cobertura:** 13 requisitos, 13 mapeados, nenhum sem tarefa.

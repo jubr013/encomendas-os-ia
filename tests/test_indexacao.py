@@ -43,6 +43,14 @@ def test_markdown_vira_um_trecho_por_secao_com_a_introducao_e_sem_secoes_vazias(
     ]
 
 
+def test_markdown_tira_so_a_primeira_linha_de_titulo():
+    texto = "Antes do título.\n# Cardápio\n\n## Bolos\n\n# Outro título\nChocolate.\n"
+    assert indexacao.dividir_markdown(texto) == [
+        "Antes do título.",
+        "## Bolos\n\n# Outro título\nChocolate.",
+    ]
+
+
 def test_markdown_sem_introducao_comeca_na_primeira_secao():
     assert indexacao.dividir_markdown("# Políticas\n\n## Prazos\n\n3 dias.\n") == [
         "## Prazos\n\n3 dias."
@@ -192,6 +200,8 @@ def test_arquivo_alterado_vira_nova_versao_e_so_ela_e_vigente(esquema, tmp_path)
 
     assert resultado == [("politicas.md", 1)]
     assert len(documentos_da_origem(esquema, "politicas.md")) == 2
+    # A versão anterior continua guardada com o seu trecho, só fora da busca.
+    assert esquema.execute("SELECT count(*) FROM trechos").fetchone() == (2,)
     assert vigentes(esquema) == [("politicas.md", 0, "## Prazos\n\n5 dias.")]
 
 
@@ -263,3 +273,30 @@ def test_comando_usa_a_conexao_pooled_e_imprime_uma_linha_por_arquivo(monkeypatc
     capturado = capsys.readouterr()
     assert capturado.out == "cardapio.md: 5 trechos indexados\npoliticas.md: sem mudanças\n"
     assert capturado.err == ""
+
+
+def test_comando_com_falha_nao_imprime_url_nem_chave(monkeypatch, capsys):
+    segredos = ["postgresql://usuario:senha-ficticia@banco.exemplo/db", "chave-ficticia-123"]
+    monkeypatch.setenv("DATABASE_URL_POOLED", segredos[0])
+    monkeypatch.setenv("GEMINI_API_KEY", segredos[1])
+
+    @contextmanager
+    def conectar_falso(direta=False):
+        yield SimpleNamespace(autocommit=False)
+
+    def indexar_falhando(conexao, provedor):
+        raise RuntimeError("Falha ao indexar politicas.md.") from ErroDoProvedor(
+            "Limite de cota do Gemini atingido. Aguarde e tente de novo."
+        )
+
+    monkeypatch.setattr(indexacao.banco, "conectar", conectar_falso)
+    monkeypatch.setattr(indexacao, "Gemini", lambda: object())
+    monkeypatch.setattr(indexacao, "indexar", indexar_falhando)
+
+    with pytest.raises(RuntimeError, match="politicas.md") as erro:
+        indexacao.main()
+
+    capturado = capsys.readouterr()
+    textos = [capturado.out, capturado.err, str(erro.value), str(erro.value.__cause__)]
+    assert capturado.out == ""
+    assert not any(segredo in texto for segredo in segredos for texto in textos)
