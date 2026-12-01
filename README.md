@@ -61,3 +61,11 @@ python -m encomendas_os.indexacao
 ```
 
 O comando imprime uma linha por arquivo. Rodar de novo sem mudar os arquivos não grava nada nem chama o Gemini.
+
+Para buscar os trechos mais próximos de uma pergunta:
+
+```powershell
+python -m encomendas_os.busca "qual o prazo para um bolo com tema?" --k 3
+```
+
+O `--k` define quantos trechos aparecem; o padrão é 5. Cada resultado mostra o arquivo, a posição do trecho e a distância de cosseno: quanto menor, mais próximo.
