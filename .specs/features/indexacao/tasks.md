@@ -67,4 +67,4 @@ T1 → T2 → T3 → T4 → T5
 - **Requisitos:** IDX-13
 - **Verificação:** build, mais a execução real no Neon duas vezes
 - **Commit:** `feat: adiciona comando de indexação`
-- [ ] Comando aplicado no banco real, e a segunda execução não grava nada
+- [x] Comando aplicado no banco real, e a segunda execução não grava nada

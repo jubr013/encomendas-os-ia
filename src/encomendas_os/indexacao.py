@@ -6,7 +6,8 @@ from pathlib import Path
 
 import psycopg
 
-from encomendas_os.provedores import Provedor
+from encomendas_os import banco
+from encomendas_os.provedores import Gemini, Provedor
 
 PASTA_DADOS = Path(__file__).parents[2] / "data" / "confeitaria_ficticia"
 ARQUIVOS = ["cardapio.md", "tabela_precos.md", "politicas.md", "pedidos_anteriores.jsonl"]
@@ -124,3 +125,19 @@ def indexar(
         except (RuntimeError, ValueError, OSError, psycopg.Error) as erro:
             raise RuntimeError(f"Falha ao indexar {nome}.") from erro
     return resultados
+
+
+def main() -> None:
+    # Uso normal da aplicação: conexão pooled. Com autocommit, cada arquivo confirma sozinho.
+    with banco.conectar() as conexao:
+        conexao.autocommit = True
+        resultados = indexar(conexao, Gemini())
+    for nome, quantidade in resultados:
+        if quantidade is None:
+            print(f"{nome}: sem mudanças")
+        else:
+            print(f"{nome}: {quantidade} trechos indexados")
+
+
+if __name__ == "__main__":
+    main()

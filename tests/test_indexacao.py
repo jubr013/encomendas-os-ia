@@ -1,5 +1,7 @@
 import hashlib
 import os
+from contextlib import contextmanager
+from types import SimpleNamespace
 
 import pytest
 from dotenv import load_dotenv
@@ -232,3 +234,32 @@ def test_vetor_faltando_nao_grava_nada_do_arquivo(esquema, tmp_path):
 
     assert esquema.execute("SELECT count(*) FROM documentos").fetchone() == (0,)
     assert esquema.execute("SELECT count(*) FROM trechos").fetchone() == (0,)
+
+
+def test_comando_usa_a_conexao_pooled_e_imprime_uma_linha_por_arquivo(monkeypatch, capsys):
+    resultados = [("cardapio.md", 5), ("politicas.md", None)]
+    pedidos = []
+    autocommit_ao_indexar = []
+    provedor = object()
+
+    @contextmanager
+    def conectar_falso(direta=False):
+        pedidos.append(direta)
+        yield SimpleNamespace(autocommit=False)
+
+    def indexar_falso(conexao, provedor_recebido):
+        autocommit_ao_indexar.append(conexao.autocommit)
+        assert provedor_recebido is provedor
+        return resultados
+
+    monkeypatch.setattr(indexacao.banco, "conectar", conectar_falso)
+    monkeypatch.setattr(indexacao, "Gemini", lambda: provedor)
+    monkeypatch.setattr(indexacao, "indexar", indexar_falso)
+
+    indexacao.main()
+
+    assert pedidos == [False]
+    assert autocommit_ao_indexar == [True]
+    capturado = capsys.readouterr()
+    assert capturado.out == "cardapio.md: 5 trechos indexados\npoliticas.md: sem mudanças\n"
+    assert capturado.err == ""

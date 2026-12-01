@@ -53,3 +53,11 @@ Para usar o banco, copie `.env.example` para `.env`, preencha as URLs do Neon e 
 ```powershell
 python -m encomendas_os.migracoes
 ```
+
+Para indexar os documentos da confeitaria, preencha também `GEMINI_API_KEY` no `.env` e rode:
+
+```powershell
+python -m encomendas_os.indexacao
+```
+
+O comando imprime uma linha por arquivo. Rodar de novo sem mudar os arquivos não grava nada nem chama o Gemini.
