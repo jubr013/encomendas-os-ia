@@ -2,7 +2,7 @@
 
 **Data:** 04/11/2026
 **Fonte:** `Unipds.pdf`, "Ementa Engenharia de Software em IA Aplicada" (19 páginas)
-**Status:** em execução; Sprint 1 concluída e Sprint 2 iniciada em 05/11/2026
+**Status:** em execução; Sprints 1 e 2 concluídas. Roteiro reordenado em 01/12/2026, com a fatia vertical primeiro
 
 ## 1. Como a ementa se aplica
 
@@ -12,15 +12,41 @@ O projeto segue o **Módulo 11, Projeto Integrador (Capstone)**, que pede um Mic
 
 **Direção:** Organização com IA para confeitaria sob encomenda é o núcleo deste portfólio, por decisão de Julia em 05/11/2026, e isso não valida um produto comercial.
 
+**Objetivo principal:** portfólio público no GitHub para vagas de Applied AI e AI Engineer, por decisão de Julia em 01/12/2026. O projeto precisa demonstrar engenharia de software aplicada à IA, não só o uso de um modelo, e fechar as lacunas de Python, RAG, PostgreSQL, Docker e implantação.
+
 ## 2. Roteiro pelas entregas do Capstone
+
+**Ordem definida em 01/12/2026: fatia vertical primeiro.** Um fluxo completo e demonstrável vem antes de aprofundar o RAG: o agente em CLI já nasce com os requisitos de produção, depois vêm MCP, interface, README e implantação, e por último os passos avançados do RAG. O custo aceito é chegar mais tarde à parte avançada do RAG; o ganho é ter algo demonstrável muito antes. A busca dos passos 1 e 2 do roteiro de RAG basta como ferramenta do agente até lá.
 
 | Etapa do Capstone | O que construir no Encomendas OS | Módulos de apoio | Pronto quando |
 |---|---|---|---|
 | **Unidade 1:** ideação e arquitetura | Problema, público, proposta de valor, arquitetura, backlog, marcos e decisões de stack | 1, 7, 8 (Unidade 1) | Documentos e backlog revisados por Julia |
-| **Entrega 1:** RAG e agente em CLI (Python) | Base com cardápio, preços, políticas e pedidos anteriores fictícios; agente que lê uma conversa e propõe pedido e orçamento | 1, 2, 4 (Unidades 1 a 5), 8 (Unidade 4) | CLI funcionando e primeira avaliação com conjunto de referência |
-| **Entrega 2:** API e MCP (Python) | API documentada, PostgreSQL com contratos e ferramentas FastMCP; aplicação com MCP habilitado | 3, 4 (Unidades 3, 6 e 7), 2 (RAG avançado) | Cliente MCP cria e consulta pedidos; testes de contrato passam |
-| **Entrega 3:** interface e implantação | UI em React, TypeScript e Tailwind, mobile-first, com aprovação humana, CI/CD e implantação | 5, 6 (Unidade VIII), 3 (segurança), 10 | Solução no ar, com um agente interagindo pela interface via MCP |
-| **Unidade 5:** defesa técnica | README, diagrama, demonstração e justificativa das decisões | 11, 12 | Apresentação ensaiada e documentação completa |
+| **Entrega 1:** RAG e agente em CLI (Python) | Base fictícia e busca (passos 1 e 2 do RAG, concluídos na Sprint 2); agente que lê uma conversa e propõe pedido e orçamento, com os requisitos de produção marcados como Entrega 1 na tabela abaixo; README reescrito em inglês e em português | 1, 2, 4 (Unidades 1 a 5), 8 (Unidade 4) | CLI propõe pedido e orçamento para as conversas de `conversas.jsonl`; golden scenarios e LLM-as-judge rodam com um comando e geram relatório |
+| **Entrega 2:** API e MCP (Python) | Servidor FastMCP com ferramentas para buscar na base, consultar preços e criar e consultar pedidos; API documentada com contrato OpenAPI; o agente consome as ferramentas pelo MCP | 3, 4 (Unidades 3, 6 e 7) | Cliente MCP cria e consulta pedidos; testes de contrato e de falha das ferramentas passam |
+| **Entrega 3:** interface e implantação | UI em React, TypeScript e Tailwind, mobile-first, com streaming, cancelamento e aprovação humana; Playwright com o LLM simulado; modo demo sem chave; implantação gratuita | 5, 6 (Unidade VIII), 3 (segurança), 10 | Solução no ar, com o agente interagindo pela interface via MCP |
+| **Unidade 5:** defesa técnica | README completo em inglês (`README.md`) e em português (`README.pt-BR.md`), com link de um para o outro, GIF, diagrama em Mermaid e trade-offs; demonstração e justificativa das decisões | 11, 12 | Apresentação ensaiada e documentação completa |
+| **Depois da fatia:** RAG avançado | Passos 3, 4, 5, 7 e 8 do roteiro de RAG, cada um medido contra a avaliação | 2 (RAG avançado) | Cada passo adotado ou descartado com base nas métricas |
+
+### Requisitos de produção
+
+O que separa um sistema de IA de uma chamada a um modelo. Cada item entra nos critérios de aceite dos cards da entrega indicada:
+
+| Requisito | Entrega |
+|---|---|
+| Saída estruturada validada por schema (Pydantic), sem interpretar texto solto | 1 |
+| Repetição com espera, limite de tempo e falha clara quando o provedor não responde | 1 |
+| Limite de passos e de tokens do agente, e tratamento de falha de ferramenta | 1 |
+| Guardrails determinísticos antes e depois do modelo, falhando fechado: entrada suspeita de prompt injection, valores fora da tabela, dados sensíveis nos logs | 1 |
+| Golden scenarios com casos normais, de borda, fora de escopo e de prompt injection | 1 |
+| LLM-as-judge e asserções determinísticas, com relatório para detectar regressão quando o prompt muda | 1 |
+| Registro por etapa de latência, tokens, custo estimado e ferramenta acionada; ferramenta hospedada de observabilidade a avaliar | 1 |
+| Verificação de tipos no CI (mypy ou pyright) | 1 |
+| Ferramentas MCP com schemas, validação de parâmetros, erros estruturados e permissão: criar pedido exige aprovação humana | 2 |
+| Comparação de um segundo provedor gratuito no mesmo eval, usando a interface `Provedor` | 2 |
+| Streaming com cancelamento e estados de erro na interface | 3 |
+| Playwright cobrindo o fluxo principal com o LLM simulado, sem gastar cota no CI | 3 |
+| Modo demo sem chave de API, para quem só quer ver a interface | 3 |
+| Execução com um comando documentada no README, com Docker Compose subindo o banco | 3 |
 
 ### O RAG precisa de uma função real
 
@@ -43,23 +69,25 @@ Objetivo definido por Julia: fortalecer Python e RAG, sem abandonar React, TypeS
 
 Cada passo começa sem framework de RAG, para que a mecânica fique visível, e só avança quando a avaliação mostrar ganho:
 
-1. **Busca básica:** dividir os documentos, gerar embeddings, gravar no Postgres e buscar por similaridade.
-2. **Medição:** criar perguntas de referência e medir recall@k e MRR antes de qualquer otimização.
-3. **Divisão dos documentos:** comparar estratégias de chunking pelas métricas.
-4. **Busca híbrida:** combinar busca textual e vetorial, útil para nomes de produtos e valores exatos.
-5. **Reranking:** adicionar só se as métricas justificarem.
-6. **Resposta:** avaliar se o orçamento se apoia no que foi recuperado e se os valores conferem com a tabela.
-7. **RAG com agente:** deixar o agente decidir o que buscar, em comparação com o fluxo fixo.
-8. **Framework:** reescrever uma parte com LangChain ou similar, para comparar com a versão manual.
+1. **Busca básica:** dividir os documentos, gerar embeddings, gravar no Postgres e buscar por similaridade. *Concluído na Sprint 2.*
+2. **Medição:** criar perguntas de referência e medir recall@k e MRR antes de qualquer otimização. *Concluído na Sprint 2.*
+3. **Divisão dos documentos:** comparar estratégias de chunking pelas métricas. *Depois da fatia.*
+4. **Busca híbrida:** combinar busca textual e vetorial, útil para nomes de produtos e valores exatos. *Depois da fatia.*
+5. **Reranking:** adicionar só se as métricas justificarem. *Depois da fatia.*
+6. **Resposta:** avaliar se o orçamento se apoia no que foi recuperado e se os valores conferem com a tabela. *Entrega 1, junto com os evals do agente.*
+7. **RAG com agente:** deixar o agente decidir o que buscar, em comparação com o fluxo fixo. *Depois da fatia.*
+8. **Framework:** reescrever uma parte com LangChain ou similar, para comparar com a versão manual. *Depois da fatia.*
+
+Antes dos passos 3 a 5, o gabarito precisa de mais documentos e de perguntas ambíguas: a busca já está no teto do gabarito atual, então nenhuma melhoria apareceria na métrica.
 
 ### Outros encaixes naturais
 
 | Tema da ementa | Uso no produto |
 |---|---|
 | Multimodal e OCR (Módulo 2) | Ler prints e transcrever áudios de WhatsApp |
-| Human-in-the-loop e guardrails (Módulos 4 e 8) | Confirmar pedido, valor e data antes de salvar ou enviar |
+| Human-in-the-loop e guardrails (Módulos 4 e 8) | Confirmar pedido, valor e data antes de salvar ou enviar; ver [requisitos de produção](#requisitos-de-produção) |
 | Roteamento de modelos e cache (Módulo 8) | Controlar o custo por pedido |
-| Observabilidade (Módulos 2 e 4) | Registrar chamadas, latência, tokens e custo |
+| Observabilidade (Módulos 2 e 4) | Registrar chamadas, latência, tokens e custo; ver [requisitos de produção](#requisitos-de-produção) |
 | Riscos legais e de dados (Módulo 10) | LGPD e tratamento de dados de clientes |
 | Fine-tuning (Módulo 9) | Testar contra o modelo base, só se a avaliação indicar necessidade |
 
@@ -86,6 +114,7 @@ Valem como estudo, sem forçar uso no MVP:
 | Implantação | Docker Compose | CI/CD e implantação | Manter os dois |
 | Avaliação | Conjuntos de referência, regressões e avaliação independente | Métricas de agentes e de fine-tuning, sem suíte dedicada | Manter o briefing; é um diferencial do portfólio |
 | Ordem | Validar antes de desenvolver | Construir para entregar o Capstone | **Definido:** projeto de portfólio; a venda só avança após um teste de compra real |
+| Ordem do roteiro | Não definida | RAG avançado na Entrega 2 | **Definido em 01/12/2026:** fatia vertical primeiro; RAG avançado depois da Entrega 3 |
 
 ## 4. Ambiente
 

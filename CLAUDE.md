@@ -4,7 +4,7 @@ Projeto solo de portfólio e estudo. Conversas de WhatsApp viram pedidos e orça
 
 ## Forma de trabalho
 
-O objetivo é aprender Python e RAG, não só entregar. Claude escreve o código de Python e RAG e explica. Cada passo do roteiro de RAG termina com:
+O objetivo principal é um portfólio público para vagas de Applied AI e AI Engineer, aprendendo Python e RAG no caminho. Por isso a ordem é a fatia vertical primeiro e os requisitos de produção entram nos critérios de aceite (ver [plano](docs/02-plano-pela-ementa.md)). Claude escreve o código de Python e RAG e explica. Cada passo do roteiro de RAG termina com:
 
 - explicação do que foi feito, por que e quais alternativas foram descartadas;
 - anotação em `docs/aprendizados/`, em linguagem simples, com conceito, decisão e resultado das métricas;
