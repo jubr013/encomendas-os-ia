@@ -288,6 +288,7 @@ def test_python_m_aplica_as_migracoes_do_projeto(comando_isolado, capsys):
 
     assert capsys.readouterr().out == (
         "0001_habilitar_pgvector.sql\n0002_documentos_e_trechos.sql\n"
+        "0003_embeddings_e_vigentes.sql\n"
     )
     assert tabela_existe(comando_isolado, "documentos")
 
@@ -308,11 +309,17 @@ def criar_documento(conexao, origem="cardapio.md", hash_="abc", titulo="Título"
     ).fetchone()[0]
 
 
+VETOR_FICTICIO = "[" + ",".join(["0.1"] * 768) + "]"
+
+
 def criar_trecho(conexao, documento_id, ordem=0, conteudo="Trecho"):
-    conexao.execute(
-        "INSERT INTO trechos (documento_id, ordem, conteudo) VALUES (%s, %s, %s)",
-        (documento_id, ordem, conteudo),
-    )
+    return conexao.execute(
+        """
+        INSERT INTO trechos (documento_id, ordem, conteudo, embedding)
+        VALUES (%s, %s, %s, %s) RETURNING id
+        """,
+        (documento_id, ordem, conteudo, VETOR_FICTICIO),
+    ).fetchone()[0]
 
 
 @sem_banco
@@ -321,7 +328,11 @@ def criar_trecho(conexao, documento_id, ordem=0, conteudo="Trecho"):
     [
         ("migracoes_aplicadas", {"nome", "aplicada_em"}),
         ("documentos", {"id", "origem", "titulo", "conteudo", "hash", "criado_em"}),
-        ("trechos", {"id", "documento_id", "ordem", "conteudo"}),
+        ("trechos", {"id", "documento_id", "ordem", "conteudo", "embedding"}),
+        (
+            "trechos_vigentes",
+            {"id", "documento_id", "origem", "titulo", "ordem", "conteudo", "embedding"},
+        ),
     ],
 )
 def test_tabela_tem_exatamente_as_colunas_aprovadas(esquema, tabela, colunas):
@@ -336,20 +347,31 @@ def test_tabela_tem_exatamente_as_colunas_aprovadas(esquema, tabela, colunas):
 
 
 @sem_banco
-def test_esquema_tem_somente_as_tabelas_aprovadas(esquema):
+def test_esquema_tem_somente_as_tabelas_e_a_visao_aprovadas(esquema):
     linhas = esquema.execute(
-        "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()"
+        """
+        SELECT table_name, table_type FROM information_schema.tables
+        WHERE table_schema = current_schema()
+        """
     ).fetchall()
-    assert {linha[0] for linha in linhas} == {"migracoes_aplicadas", "documentos", "trechos"}
+    assert set(linhas) == {
+        ("migracoes_aplicadas", "BASE TABLE"),
+        ("documentos", "BASE TABLE"),
+        ("trechos", "BASE TABLE"),
+        ("trechos_vigentes", "VIEW"),
+    }
 
 
 @sem_banco
 def test_colunas_tem_os_tipos_aprovados_e_sao_obrigatorias(esquema):
+    # Só tabelas: as colunas de uma visão sempre aparecem como anuláveis.
     linhas = esquema.execute(
         """
-        SELECT table_name, column_name, data_type, is_nullable
-        FROM information_schema.columns
-        WHERE table_schema = current_schema()
+        SELECT c.table_name, c.column_name, c.data_type, c.is_nullable
+        FROM information_schema.columns c
+        JOIN information_schema.tables t
+          ON t.table_schema = c.table_schema AND t.table_name = c.table_name
+        WHERE c.table_schema = current_schema() AND t.table_type = 'BASE TABLE'
         """
     ).fetchall()
     tipos = {(tabela, coluna): tipo for tabela, coluna, tipo, _ in linhas}
@@ -367,8 +389,43 @@ def test_colunas_tem_os_tipos_aprovados_e_sao_obrigatorias(esquema):
         ("trechos", "documento_id"): "bigint",
         ("trechos", "ordem"): "integer",
         ("trechos", "conteudo"): "text",
+        ("trechos", "embedding"): "USER-DEFINED",
     }
     assert {nulo for *_, nulo in linhas} == {"NO"}
+
+
+@sem_banco
+def test_embedding_e_um_vetor_de_768_posicoes(esquema):
+    linha = esquema.execute(
+        """
+        SELECT format_type(atttypid, atttypmod) FROM pg_attribute
+        WHERE attrelid = 'trechos'::regclass AND attname = 'embedding'
+        """
+    ).fetchone()
+    # O nome vem completo porque o esquema do teste não tem public no caminho.
+    assert linha == ("public.vector(768)",)
+
+
+@sem_banco
+def test_vigentes_mostram_so_o_documento_mais_recente_de_cada_origem(esquema):
+    antigo = criar_documento(esquema, "cardapio.md", "v1")
+    atual = criar_documento(esquema, "cardapio.md", "v2", titulo="Cardápio novo")
+    outro = criar_documento(esquema, "politicas.md", "p1", titulo="Políticas")
+    criar_trecho(esquema, antigo, conteudo="velho")
+    trecho_atual = criar_trecho(esquema, atual, conteudo="novo")
+    trecho_outro = criar_trecho(esquema, outro, conteudo="regra")
+
+    linhas = esquema.execute(
+        """
+        SELECT id, documento_id, origem, titulo, ordem, conteudo
+        FROM trechos_vigentes ORDER BY id
+        """
+    ).fetchall()
+
+    assert linhas == [
+        (trecho_atual, atual, "cardapio.md", "Cardápio novo", 0, "novo"),
+        (trecho_outro, outro, "politicas.md", "Políticas", 0, "regra"),
+    ]
 
 
 @sem_banco
@@ -447,6 +504,7 @@ def test_migracao_do_pgvector_e_registrada_e_a_extensao_existe(esquema):
     assert nomes_registrados(esquema) == [
         "0001_habilitar_pgvector.sql",
         "0002_documentos_e_trechos.sql",
+        "0003_embeddings_e_vigentes.sql",
     ]
     linha = esquema.execute("SELECT count(*) FROM pg_extension WHERE extname = 'vector'").fetchone()
     assert linha == (1,)

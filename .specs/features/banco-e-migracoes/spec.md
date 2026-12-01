@@ -62,13 +62,13 @@ O RAG da Sprint 2 precisa guardar documentos e trechos no PostgreSQL do Neon. O 
 1. **MIG-04:** QUANDO as migrações do projeto forem aplicadas, ENTÃO DEVEM existir exatamente estas colunas:
    - `migracoes_aplicadas`: `nome`, `aplicada_em`
    - `documentos`: `id`, `origem`, `titulo`, `conteudo`, `hash`, `criado_em`
-   - `trechos`: `id`, `documento_id`, `ordem`, `conteudo`
+   - `trechos`: `id`, `documento_id`, `ordem`, `conteudo` e, desde o card #18, `embedding` (IDX-01)
 2. **MIG-05:** QUANDO um documento repetir `origem` e `hash`, ENTÃO o banco DEVE rejeitar com violação de unicidade.
 3. **MIG-06:** QUANDO um trecho citar documento inexistente, ENTÃO o banco DEVE rejeitar com violação de chave estrangeira.
 4. **MIG-07:** QUANDO um trecho repetir `documento_id` e `ordem`, ENTÃO o banco DEVE rejeitar com violação de unicidade.
 5. **MIG-08:** QUANDO um documento for apagado, ENTÃO seus trechos DEVEM ser apagados.
 6. **MIG-09:** QUANDO as migrações forem aplicadas em um banco sem a extensão, ENTÃO o pgvector DEVE passar de ausente a habilitado, e uma busca por distância de cosseno (`<=>`) entre os vetores `[1,2,3]` e `[9,9,9]`, a partir de `[1,2,4]`, DEVE devolver o primeiro.
-7. **MIG-11:** QUANDO as migrações forem aplicadas, ENTÃO os ids e `documento_id` DEVEM ser `bigint`, `ordem` DEVE ser `integer`, as datas DEVEM ser `timestamptz`, os demais campos DEVEM ser `text` e nenhuma coluna DEVE aceitar nulo.
+7. **MIG-11:** QUANDO as migrações forem aplicadas, ENTÃO os ids e `documento_id` DEVEM ser `bigint`, `ordem` DEVE ser `integer`, as datas DEVEM ser `timestamptz`, `embedding` DEVE ser `vector(768)` (IDX-01), os demais campos DEVEM ser `text` e nenhuma coluna de tabela DEVE aceitar nulo.
 
 ### P1: Comando
 
