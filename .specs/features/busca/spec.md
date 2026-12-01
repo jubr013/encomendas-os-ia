@@ -6,8 +6,8 @@ Com os trechos indexados no card #18, falta a outra metade do passo 1 do RAG: da
 
 ## Objetivos
 
-- [ ] Um comando recebe uma pergunta e mostra os `k` trechos mais próximos, com origem e distância.
-- [ ] A busca considera só a versão vigente de cada arquivo.
+- [x] Um comando recebe uma pergunta e mostra os `k` trechos mais próximos, com origem e distância.
+- [x] A busca considera só a versão vigente de cada arquivo.
 
 ## Fora de escopo
 
@@ -42,8 +42,9 @@ Com os trechos indexados no card #18, falta a outra metade do passo 1 do RAG: da
 
 ### P1: Comando
 
-1. **BUS-06:** QUANDO `python -m encomendas_os.busca "pergunta" [--k N]` rodar, ENTÃO DEVE usar a conexão pooled e imprimir, para cada resultado, a linha `{posição}. {origem}, trecho {ordem} (distância {distância com 4 casas})` seguida das linhas do trecho com recuo de 3 espaços.
+1. **BUS-06:** QUANDO `python -m encomendas_os.busca "pergunta" [--k N]` rodar, ENTÃO DEVE usar a conexão pooled e imprimir, para cada resultado, a linha `{posição}. {origem}, trecho {ordem} (distância {distância com 4 casas e ponto decimal})` seguida das linhas do trecho com recuo de 3 espaços.
 2. **BUS-07:** QUANDO não houver trechos indexados, ENTÃO o comando DEVE imprimir `Nenhum trecho indexado. Rode python -m encomendas_os.indexacao.` e terminar com código 1.
+3. **BUS-08:** QUANDO a pergunta estiver vazia ou `k` for menor que 1, ENTÃO o comando DEVE imprimir a mensagem de BUS-03 ou BUS-04 na saída de erro e terminar com código 2, sem abrir a conexão nem chamar o provedor.
 
 ## Casos de borda
 
@@ -59,6 +60,6 @@ Com os trechos indexados no card #18, falta a outra metade do passo 1 do RAG: da
 
 | Requisito | Tarefa | Status |
 |---|---|---|
-| BUS-01 a BUS-07 | T1: busca e comando em `src/encomendas_os/busca.py`, testes em `tests/test_busca.py` | Implementado |
+| BUS-01 a BUS-08 | T1: busca e comando em `src/encomendas_os/busca.py`, testes em `tests/test_busca.py` | Verificado; ver `validation.md` |
 
-**Cobertura:** 7 requisitos, 7 mapeados.
+**Cobertura:** 8 requisitos, 8 mapeados.

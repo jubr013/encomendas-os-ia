@@ -21,13 +21,17 @@ class Resultado:
     distancia: float
 
 
-def buscar(
-    conexao: psycopg.Connection, provedor: Provedor, pergunta: str, k: int = K_PADRAO
-) -> list[Resultado]:
+def validar_entrada(pergunta: str, k: int) -> None:
     if not pergunta.strip():
         raise ValueError("Escreva uma pergunta.")
     if k < 1:
         raise ValueError("k deve ser pelo menos 1.")
+
+
+def buscar(
+    conexao: psycopg.Connection, provedor: Provedor, pergunta: str, k: int = K_PADRAO
+) -> list[Resultado]:
+    validar_entrada(pergunta, k)
     [vetor] = provedor.gerar_embeddings([pergunta], "consulta", DIMENSAO)
     # <=> é a distância de cosseno do pgvector: 0 para a mesma direção, até 2 para a oposta.
     # O operador e o tipo vêm qualificados porque a extensão fica no esquema public.
@@ -50,6 +54,12 @@ def main(argv: list[str] | None = None) -> int:
         "--k", type=int, default=K_PADRAO, help=f"quantos trechos mostrar (padrão: {K_PADRAO})"
     )
     argumentos = parser.parse_args(argv)
+    # Entrada inválida para aqui, antes de abrir a conexão ou chamar o Gemini.
+    try:
+        validar_entrada(argumentos.pergunta, argumentos.k)
+    except ValueError as erro:
+        print(erro, file=sys.stderr)
+        return 2
 
     # Uso normal da aplicação: conexão pooled.
     with banco.conectar() as conexao:

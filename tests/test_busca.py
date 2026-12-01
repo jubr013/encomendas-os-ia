@@ -1,5 +1,6 @@
 import math
 import os
+import re
 from contextlib import contextmanager
 from types import SimpleNamespace
 
@@ -114,10 +115,22 @@ def test_banco_sem_trechos_devolve_lista_vazia(esquema):
 def test_entrada_invalida_e_recusada_sem_chamar_o_provedor(pergunta, k, mensagem):
     provedor = ProvedorFalso()
 
-    with pytest.raises(ValueError, match=mensagem):
+    with pytest.raises(ValueError, match=f"^{re.escape(mensagem)}$"):
         busca.buscar(None, provedor, pergunta, k)
 
     assert provedor.chamadas == []
+
+
+def test_pergunta_vira_um_vetor_de_consulta_sem_titulo():
+    resposta = SimpleNamespace(fetchall=lambda: [])
+    conexao = SimpleNamespace(execute=lambda consulta, parametros: resposta)
+    provedor = ProvedorFalso()
+
+    busca.buscar(conexao, provedor, "qual o prazo?", k=3)
+
+    assert provedor.chamadas == [
+        {"textos": ["qual o prazo?"], "uso": "consulta", "dimensao": 768, "titulo": None}
+    ]
 
 
 @pytest.fixture
@@ -174,3 +187,16 @@ def test_comando_sem_trechos_avisa_e_termina_com_codigo_1(comando, capsys):
     assert capsys.readouterr().out == (
         "Nenhum trecho indexado. Rode python -m encomendas_os.indexacao.\n"
     )
+
+
+@pytest.mark.parametrize(
+    ("argumentos", "mensagem"),
+    [(["   "], "Escreva uma pergunta.\n"), (["bolo", "--k", "0"], "k deve ser pelo menos 1.\n")],
+)
+def test_comando_com_entrada_invalida_avisa_sem_abrir_conexao(
+    comando, capsys, argumentos, mensagem
+):
+    assert busca.main(argumentos) == 2
+    assert comando.conexoes == []
+    capturado = capsys.readouterr()
+    assert (capturado.out, capturado.err) == ("", mensagem)
